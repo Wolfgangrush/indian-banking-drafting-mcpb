@@ -48,7 +48,8 @@ Pre-1.0 versions receive security fixes only for the latest two minor releases. 
 
 ## Dependencies
 
-- `mcp[cli]>=1.0.0` — Anthropic's MCP Python SDK
+- `mcp[cli]>=1.0.0,<2` — Anthropic's MCP Python SDK
+- `python-docx>=1.1.0` — for post-pandoc `.docx` table formatting (`fix_docx_tables.py`) and `reference.docx` generation
 - `pandoc` (system-level) — for .docx rendering
 - `pdftotext` (system-level, optional) — for PDF case-file extraction
 

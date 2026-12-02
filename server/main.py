@@ -9,6 +9,7 @@ Privacy policy: https://wolfgangrush.github.io/privacy/
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import subprocess
 from datetime import datetime
@@ -22,10 +23,8 @@ ALLOWED_ARTIFACT_NAMES = {
     "case-facts.md",
     "format-shell.md",
     "draft-v1.md",
-    "draft-v1.docx",
     "verification-report.md",
     "draft-v2.md",
-    "draft-v2.docx",
     "opposing-notes.md",
     "final-draft.md",
 }
@@ -68,7 +67,85 @@ AGENT_NAMES: list[str] = ["reader", "format", "drafter", "verifier", "refiner", 
 
 
 
-ACRONYM_TO_CASE_TYPE: dict[str, str] = {}
+ACRONYM_TO_CASE_TYPE: dict[str, str] = {
+    "DRT OA": "drt-original-application",
+    "DRT_OA": "drt-original-application",
+    "OA": "drt-original-application",
+    "O.A.": "drt-original-application",
+    "Section 19 RDDB": "drt-original-application",
+    "Section 19 RDDBFI": "drt-original-application",
+    "Section 19 RDB": "drt-original-application",
+    "s. 19 RDDBFI": "drt-original-application",
+    "DRT original application": "drt-original-application",
+    "DRT recovery petition": "drt-original-application",
+    "DRAT": "drat-appeal",
+    "DRAT appeal": "drat-appeal",
+    "DRT appeal": "drat-appeal",
+    "Section 20 RDDB": "drat-appeal",
+    "Section 20 RDDBFI": "drat-appeal",
+    "Section 20 RDB": "drat-appeal",
+    "Section 18 SARFAESI": "drat-appeal",
+    "s. 20 RDDBFI": "drat-appeal",
+    "SARFAESI 13(2)": "sarfaesi-13-2-notice",
+    "SARFAESI_13_2": "sarfaesi-13-2-notice",
+    "Section 13(2) SARFAESI": "sarfaesi-13-2-notice",
+    "13(2) notice": "sarfaesi-13-2-notice",
+    "s. 13(2) SARFAESI": "sarfaesi-13-2-notice",
+    "SARFAESI demand notice": "sarfaesi-13-2-notice",
+    "SARFAESI 14": "sarfaesi-14-cmm-dm-application",
+    "SARFAESI_14": "sarfaesi-14-cmm-dm-application",
+    "Section 14 SARFAESI": "sarfaesi-14-cmm-dm-application",
+    "s. 14 SARFAESI": "sarfaesi-14-cmm-dm-application",
+    "CMM application": "sarfaesi-14-cmm-dm-application",
+    "DM application": "sarfaesi-14-cmm-dm-application",
+    "CMM/DM possession application": "sarfaesi-14-cmm-dm-application",
+    "SARFAESI SA": "sarfaesi-17-securitisation-application",
+    "SARFAESI_SA": "sarfaesi-17-securitisation-application",
+    "SA": "sarfaesi-17-securitisation-application",
+    "S.A.": "sarfaesi-17-securitisation-application",
+    "Section 17 SARFAESI": "sarfaesi-17-securitisation-application",
+    "SARFAESI 17": "sarfaesi-17-securitisation-application",
+    "s. 17 SARFAESI": "sarfaesi-17-securitisation-application",
+    "Securitisation Application": "sarfaesi-17-securitisation-application",
+    "NI 138": "ni-act-138-complaint",
+    "NI_138": "ni-act-138-complaint",
+    "NI Act 138": "ni-act-138-complaint",
+    "Section 138 NI Act": "ni-act-138-complaint",
+    "s. 138 NI Act": "ni-act-138-complaint",
+    "138 complaint": "ni-act-138-complaint",
+    "cheque bounce complaint": "ni-act-138-complaint",
+    "cheque dishonour complaint": "ni-act-138-complaint",
+    "NI 138 reply": "ni-act-138-reply-notice",
+    "NI_138_REPLY": "ni-act-138-reply-notice",
+    "138 reply notice": "ni-act-138-reply-notice",
+    "Section 138 reply": "ni-act-138-reply-notice",
+    "cheque bounce reply notice": "ni-act-138-reply-notice",
+    "IBC 7": "ibc-section-7-application",
+    "IBC_7": "ibc-section-7-application",
+    "Section 7 IBC": "ibc-section-7-application",
+    "s. 7 IBC": "ibc-section-7-application",
+    "Form 1 IBC": "ibc-section-7-application",
+    "CIRP financial creditor": "ibc-section-7-application",
+    "CP (IB) Section 7": "ibc-section-7-application",
+    "IBC 95": "ibc-section-95-application",
+    "IBC_95": "ibc-section-95-application",
+    "Section 95 IBC": "ibc-section-95-application",
+    "s. 95 IBC": "ibc-section-95-application",
+    "Form C IBC": "ibc-section-95-application",
+    "personal guarantor IBC": "ibc-section-95-application",
+    "CIVIL_RECOVERY": "civil-recovery-suit",
+    "Order 37 CPC": "civil-recovery-suit",
+    "Order 37 summary suit": "civil-recovery-suit",
+    "O.37 CPC": "civil-recovery-suit",
+    "Order 7 CPC": "civil-recovery-suit",
+    "Order 34 CPC": "civil-recovery-suit",
+    "Form 4 Appendix B CPC": "civil-recovery-suit",
+    "RCS": "civil-recovery-suit",
+    "Spl.C.S.": "civil-recovery-suit",
+    "Comm.S.": "civil-recovery-suit",
+    "summary suit": "civil-recovery-suit",
+    "money recovery suit": "civil-recovery-suit",
+}
 
 
 FULL_ORCHESTRATION_SCRIPT = """# wolfgang_rush — INDIAN BANKING FORUMS (DRT / DRAT / NCLT / CIVIL COURT) DRAFTING · FULL ORCHESTRATION SCRIPT
@@ -101,21 +178,28 @@ Call `get_case_type_format(case_type)`. Read the returned SKILL.md carefully.
 Call `get_pleading_base()`. Read the universal skeleton + common drafting
 discipline (citation rules, AI-fabricated-citation risk per HC cautions).
 
-## STEP 4 — RUN THE READER AGENT (APPLIES PRIVACY FIREWALL)
+## STEP 4 — RUN THE READER AGENT
 
 Call `get_agent_instructions("reader")` to load the Reader persona. The Reader
-applies the privacy firewall — substitutes party names, addresses, identifying
-numbers, financial figures, statutory-notice references with structural
-placeholders BEFORE any downstream agent processes the facts.
+extracts structured facts into `case-facts.md`. Note: case documents loaded
+into this pipeline are sent to the AI model you use (Claude or Gemini), which
+sees real names, numbers, and figures; any `[Placeholder]` labels in
+`case-facts.md` are a drafting aid, NOT a privacy control. If confidentiality
+requires it, remove or mask client identifiers before loading documents (the
+separate `pseudonymisation-gateway` repository can be used by hand as an
+optional manual step).
 
-Save the output via `save_artifact(case_folder, "case-facts.md", <content>)`.
+Save the output via `save_artifact(case_folder, "case-facts.md", <content>)` and
+produce its paired Word copy via
+`save_draft_as_docx(<content>, f"{case_folder}/case-facts.docx")`.
 
 ## STEP 5 — RUN THE FORMAT AGENT
 
-Call `get_agent_instructions("format")`. Map case-facts.md (already privacy-
-firewalled) into the SKILL.md placeholders.
+Call `get_agent_instructions("format")`. Map case-facts.md into the SKILL.md
+structure and placeholders.
 
-Save via `save_artifact(case_folder, "format-shell.md", <content>)`.
+Save via `save_artifact(case_folder, "format-shell.md", <content>)` and
+`save_draft_as_docx(<content>, f"{case_folder}/format-shell.docx")`.
 
 ## STEP 6 — RUN THE DRAFTER AGENT
 
@@ -131,7 +215,8 @@ Call `get_agent_instructions("verifier")`. Compare draft-v1.md against
 case-facts.md fact-by-fact. Flag every hallucinated date, fabricated citation,
 unsupported assertion, orphan annexure marker, missing factual basis.
 
-Save via `save_artifact(case_folder, "verification-report.md", <content>)`.
+Save via `save_artifact(case_folder, "verification-report.md", <content>)` and
+`save_draft_as_docx(<content>, f"{case_folder}/verification-report.docx")`.
 
 ## STEP 8 — RUN THE REFINER AGENT
 
@@ -146,7 +231,8 @@ Save via `save_artifact(case_folder, "draft-v2.md", <content>)` and
 Call `get_agent_instructions("overseer")`. Read draft-v2.md with opposing-
 counsel lens. Find weak prayers, contradictory facts, attackable defects.
 
-Save via `save_artifact(case_folder, "opposing-notes.md", <content>)`. Then
+Save via `save_artifact(case_folder, "opposing-notes.md", <content>)` and
+`save_draft_as_docx(<content>, f"{case_folder}/opposing-notes.docx")`. Then
 apply hardening to produce final draft. Save via
 `save_artifact(case_folder, "final-draft.md", <content>)` and
 `save_draft_as_docx(<markdown>, f"{case_folder}/final-draft.docx")`.
@@ -320,9 +406,20 @@ def read_case_folder(path: str) -> dict:
     return {"folder": str(folder), "files": files, "warnings": warnings, "file_count": len(files)}
 
 
+def _fix_docx_tables(docx_path: Path) -> int:
+    """Run fix_docx_tables on a rendered .docx file to lock table column widths."""
+    fix_script = PLEADING_BASE_DIR / "fix_docx_tables.py"
+    spec = importlib.util.spec_from_file_location("fix_docx_tables", fix_script)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load table-fix script at {fix_script}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.fix_docx(docx_path)
+
+
 @mcp.tool(annotations=ToolAnnotations(title="Save Draft as Filing-Grade DOCX", readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 def save_draft_as_docx(markdown_text: str, output_path: str) -> dict:
-    """Save markdown draft as filing-grade .docx using pandoc.
+    """Save markdown draft as filing-grade .docx using pandoc and fix_docx_tables.
 
     Args:
         markdown_text: Draft content in markdown.
@@ -333,7 +430,7 @@ def save_draft_as_docx(markdown_text: str, output_path: str) -> dict:
     reference_docx = PLEADING_BASE_DIR / "reference.docx" if (PLEADING_BASE_DIR / "reference.docx").exists() else None
     temp_md = output.parent / f".{output.stem}.tmp.md"
     temp_md.write_text(markdown_text, encoding="utf-8")
-    cmd = ["pandoc", str(temp_md), "-o", str(output)]
+    cmd = ["pandoc", str(temp_md), "-o", str(output), "--from=markdown+pipe_tables+raw_tex"]
     if reference_docx:
         cmd.extend(["--reference-doc", str(reference_docx)])
     try:
@@ -341,13 +438,23 @@ def save_draft_as_docx(markdown_text: str, output_path: str) -> dict:
         temp_md.unlink(missing_ok=True)
         if r.returncode != 0:
             return {"success": False, "error": r.stderr.strip()[:500], "output_path": str(output)}
-        return {"success": True, "output_path": str(output), "file_size_bytes": output.stat().st_size, "reference_docx_applied": reference_docx is not None}
+        tables_fixed = _fix_docx_tables(output)
+        return {
+            "success": True,
+            "output_path": str(output),
+            "file_size_bytes": output.stat().st_size,
+            "reference_docx_applied": reference_docx is not None,
+            "tables_fixed": tables_fixed,
+        }
     except FileNotFoundError:
         temp_md.unlink(missing_ok=True)
         return {"success": False, "error": "pandoc not installed.", "output_path": str(output)}
     except subprocess.TimeoutExpired:
         temp_md.unlink(missing_ok=True)
         return {"success": False, "error": "pandoc conversion timed out after 60s.", "output_path": str(output)}
+    except Exception as exc:
+        temp_md.unlink(missing_ok=True)
+        return {"success": False, "error": f"post-pandoc table fix failed: {exc}", "output_path": str(output)}
 
 
 def _sanitise_path_component(value: str) -> str:
@@ -380,7 +487,7 @@ def create_case_folder(case_type: str, base_dir: str = "") -> dict:
         f"- Created: {datetime.now().isoformat(timespec='seconds')}\n\n"
         f"## Artifacts (pipeline output)\n"
         f"- `inputs/` — source documents\n"
-        f"- `case-facts.md` — Reader output (privacy-firewalled)\n"
+        f"- `case-facts.md` — Reader output (structured facts; placeholders are a drafting aid, not a privacy control)\n"
         f"- `format-shell.md` — Format output\n"
         f"- `draft-v1.docx` — Drafter output\n"
         f"- `verification-report.md` — Verifier output\n"
@@ -407,10 +514,10 @@ def save_artifact(case_folder: str, relative_path: str, content: str) -> dict:
     """Save a pipeline artifact or input document into the case folder.
 
     Required at the end of every agent step. Pipeline artifact names accepted at
-    the root: case-facts.md, format-shell.md, draft-v1.md, draft-v1.docx,
-    verification-report.md, draft-v2.md, draft-v2.docx, opposing-notes.md,
-    final-draft.md. Input documents go under inputs/ (e.g.,
-    'inputs/source-document.txt').
+    the root: case-facts.md, format-shell.md, draft-v1.md,
+    verification-report.md, draft-v2.md, opposing-notes.md, final-draft.md.
+    Use save_draft_as_docx() to generate .docx files. Input documents go under
+    inputs/ (e.g., 'inputs/source-document.txt').
     """
     case_dir = Path(case_folder).expanduser().resolve()
     if not case_dir.exists() or not case_dir.is_dir():
@@ -422,7 +529,8 @@ def save_artifact(case_folder: str, relative_path: str, content: str) -> dict:
         return {"success": False, "error": "relative_path must not contain '..'."}
     is_root_artifact = len(rel.parts) == 1
     if is_root_artifact and rel.name not in ALLOWED_ARTIFACT_NAMES:
-        return {"success": False, "error": f"'{rel.name}' is not a recognised root-level artifact. Allowed: {', '.join(sorted(ALLOWED_ARTIFACT_NAMES))}. Input documents must go under inputs/."}
+        hint = " Use save_draft_as_docx() for .docx files." if rel.suffix.lower() == ".docx" else ""
+        return {"success": False, "error": f"'{rel.name}' is not a recognised root-level artifact. Allowed: {', '.join(sorted(ALLOWED_ARTIFACT_NAMES))}. Input documents must go under inputs/.{hint}"}
     target = (case_dir / rel).resolve()
     try:
         target.relative_to(case_dir)

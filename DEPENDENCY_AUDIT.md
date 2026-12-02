@@ -10,11 +10,12 @@ This file is the family-level dependency-currency attestation referenced by each
 
 ## Python runtime dependencies
 
-Every plugin in this family declares the same Python-side dependency in its `pyproject.toml`:
+Every plugin in this family declares the MCP Python SDK, and this repository also declares `python-docx` in `pyproject.toml`:
 
 | Dependency | Pin | Latest on PyPI (2026-06-01) | Status |
 |---|---|---|---|
-| `mcp[cli]` | `>=1.0.0` | `1.27.2` (released 2026-05-29) | ✅ Supported. The `>=1.0.0` floor admits all 1.x releases; `uv` resolves to the latest at install. No CVE-flagged versions in the 1.x line as of audit date. |
+| `mcp[cli]` | `>=1.0.0,<2` | `1.27.2` (released 2026-05-29) | ✅ Supported. Pinned below `2.0` because the server imports `mcp.server.fastmcp`; `uv` resolves to the latest 1.x release at install. No CVE-flagged versions in the 1.x line as of audit date. |
+| `python-docx` | `>=1.1.0` | `1.1.2` | ✅ Supported. Used by `server/main.py` (`save_draft_as_docx` via `fix_docx_tables.py`) and `build_reference_docx.py` for `.docx` table width locking and style generation. |
 
 All plugins use the same `uv` server runtime declared in `manifest.json`:
 
@@ -59,13 +60,16 @@ Report findings (or stale audit) to **wolfgangrush@gmail.com** with subject line
 
 ## Per-plugin pin reference
 
-All 14 plugins declare the identical Python dependency set:
+This repository's `pyproject.toml` declares:
 
 ```toml
-dependencies = ["mcp[cli]>=1.0.0"]
+dependencies = [
+    "mcp[cli]>=1.0.0,<2",
+    "python-docx>=1.1.0",
+]
 ```
 
-Verified across:
+Family plugins reviewed:
 
 1. wolfgang-district-court-drafting
 2. wolfgang-indian-banking-drafting

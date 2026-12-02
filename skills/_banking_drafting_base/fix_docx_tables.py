@@ -118,6 +118,17 @@ def fix_table(table):
     lock_header_row(table)
 
 
+def fix_docx(input_path: Path, output_path: Path | None = None) -> int:
+    """Fix column widths and header formatting on all tables in a .docx file."""
+    target = output_path or input_path
+    doc = Document(str(input_path))
+    table_count = len(doc.tables)
+    for table in doc.tables:
+        fix_table(table)
+    doc.save(str(target))
+    return table_count
+
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: fix_docx_tables.py <input.docx> [<output.docx>]")
@@ -125,11 +136,7 @@ def main():
     input_path = Path(sys.argv[1])
     output_path = Path(sys.argv[2]) if len(sys.argv) >= 3 else input_path
 
-    doc = Document(str(input_path))
-    table_count = len(doc.tables)
-    for table in doc.tables:
-        fix_table(table)
-    doc.save(str(output_path))
+    table_count = fix_docx(input_path, output_path)
     print(f"OK · fixed {table_count} table(s) in {output_path}")
 
 

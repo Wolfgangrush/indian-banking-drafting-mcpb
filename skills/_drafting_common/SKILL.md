@@ -1,20 +1,20 @@
 ---
 name: _drafting_common
-description: Shared reference for all 10 banking / financial-recovery / insolvency drafting skills. Holds the anti-pollution rules, the banking privacy firewall protocol (party names + account numbers + cheque particulars + outstanding figures substituted with placeholders before downstream AI processing; real-value re-substitution local-only in the Refiner step), the AI-style-marker blacklist, citation discipline, statutory currency rules (RDDBFI / SARFAESI / NI Act / IBC / Banking Regulation Act / RBI Master Directions / BNSS / BSA / CPC / Bankers' Books Evidence Act), the Section 138 NI Act jurisdictional rule per the Section 142(2) amendment, the IBC default threshold rules, the SARFAESI Section 13(2) ingredient discipline, the DRAT pre-deposit discipline, the Limitation Act 1963 Article map, and the Bankers' Books Evidence Act 1891 Section 2A discipline. NOT invoked directly — referenced from every case-type skill in this plugin.
-allowed-tools: Read
+description: Shared reference for all 10 banking / financial-recovery / insolvency drafting skills. Holds the anti-pollution rules, confidentiality and [Placeholder] label guidance (case documents loaded are sent to the AI model; [Placeholder] labels are a drafting aid, not a privacy control), the AI-style-marker blacklist, citation discipline, statutory currency rules (RDDBFI / SARFAESI / NI Act / IBC / Banking Regulation Act / RBI Master Directions / BNSS / BSA / CPC / Bankers' Books Evidence Act), the Section 138 NI Act jurisdictional rule per the Section 142(2) amendment, the IBC default threshold rules, the SARFAESI Section 13(2) ingredient discipline, the DRAT pre-deposit discipline, the Limitation Act 1963 Article map, and the Bankers' Books Evidence Act 1891 Section 2A discipline. NOT invoked directly — referenced from every case-type skill in this plugin.
+allowed-tools: get_pleading_base, get_case_type_format
 ---
 
 # `_drafting_common` — shared banking drafting infrastructure
 
-## Privacy firewall
+## Confidentiality & placeholder labels (not a privacy control)
 
-Banking pleadings routinely contain highly sensitive material — KYC data of borrowers, loan account numbers, sanction references, NPA classifications, security descriptions, valuation reports, cheque numbers, drawee-bank names, authorised-signatory identities, board-resolution references, statement-of-account figures. The plugin's privacy discipline:
+Banking pleadings routinely contain highly sensitive material — KYC data of borrowers, loan account numbers, sanction references, NPA classifications, security descriptions, valuation reports, cheque numbers, drawee-bank names, authorised-signatory identities, board-resolution references, statement-of-account figures. Be clear on how this connector handles them:
 
-1. **Reader** substitutes every party name, every account number, every sanction reference, every cheque number, every drawee-bank name, every outstanding figure, and every authorised-signatory name with structural placeholders before downstream processing.
-2. The placeholder → real-value mapping is stored in the header of `case-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate **only** on placeholder-substituted content. The underlying AI runtime never holds raw account numbers or raw financial figures.
-4. **Refiner** re-substitutes real values into the final `.docx`, strictly on the user's machine.
-5. `.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
+1. **Case documents you load are sent to the AI model you use (Claude or Gemini)**, and the model sees real names, numbers, and figures present in those files.
+2. **No automatic pseudonymisation gateway, three-layer firewall, or local re-substitution runs inside the connector or `save_draft_as_docx`.**
+3. **Any `[Placeholder]` labels in `case-facts.md` are a drafting aid, NOT a privacy control.** Downstream agents (`Format`, `Drafter`, `Verifier`, `Refiner`, `Overseer`) and the AI model read `case-facts.md`.
+4. **Remove or mask client identifiers before loading documents if confidentiality requires it.** The separate `pseudonymisation-gateway` repository can be used by hand for that as an optional manual step.
+5. `.gitignore` excludes `case-facts.md` and `case-config.md` (and generated draft artifacts) so case-folder files are not committed accidentally.
 
 ## AI-style-marker blacklist
 
@@ -40,7 +40,7 @@ Headline cases the Verifier scans for fabrication:
 - *Swiss Ribbons Pvt. Ltd. v. Union of India* (2019) 4 SCC 17 — IBC constitutional validity
 - *Vidya Drolia v. Durga Trading Corporation* (2021) 2 SCC 1 — arbitrability bar (SARFAESI / DRT / IBC non-arbitrable)
 - *Lalit Kumar Jain v. Union of India* (2021) 9 SCC 321 — IBC Part III for personal guarantors to corporate debtors
-- *Dashrath Rupsingh Rathod v. State of Maharashtra* (2014) 9 SCC 129 — Section 138 territorial jurisdiction (subsequently displaced by the Section 142(2) NI Act amendment 2015 — drawee-bank-branch jurisdiction)
+- *Dashrath Rupsingh Rathod v. State of Maharashtra* (2014) 9 SCC 129 — Section 138 territorial jurisdiction (subsequently displaced by the Section 142(2) NI Act amendment 2015 — collecting-bank-branch jurisdiction under Section 142(2)(a) where delivered for collection through an account, or drawee-bank-branch under Section 142(2)(b) where presented over the counter)
 - *Krishna Janardhan Bhat v. Dattatraya G. Hegde* (2008) 4 SCC 54 — Section 139 NI Act presumption + burden shift
 - *Vashdeo R. Bhojwani v. Abhyudaya Co-operative Bank* (2019) 9 SCC 158 — limitation under IBC §7
 - *Babulal Vardharji Gurjar v. Veer Gurjar Aluminium Industries* (2020) 15 SCC 1 — limitation under IBC §7 from date of default
@@ -62,10 +62,10 @@ Dual-citation is acceptable in any transitional pleading.
 
 Post the Section 142(2) NI Act amendment (Act 26 of 2015), territorial jurisdiction for a Section 138 complaint lies in the court within whose local jurisdiction —
 
-- the cheque is delivered for collection through an account, the branch of the drawee bank where the cheque is dishonoured is located, OR
-- the cheque is presented for payment, the branch of the drawee bank is located.
+- if the cheque is delivered for collection through an account, the branch of the bank where the payee or holder in due course, as the case may be, maintains the account, is situated (Section 142(2)(a) — collecting-bank branch), OR
+- if the cheque is presented for payment by the payee or holder in due course otherwise through an account (over the counter), the branch of the drawee bank where the drawer maintains the account, is situated (Section 142(2)(b) — drawee-bank branch).
 
-The pre-2015 *Dashrath Rupsingh* rule (only where the drawee-bank branch is situated) stands legislatively displaced. The Drafter pleads the jurisdictional anchor using the drawee-bank-branch location and cites Section 142(2) NI Act.
+The pre-2015 *Dashrath Rupsingh* rule (only where the drawee-bank branch is situated) stands legislatively displaced. The Drafter pleads the jurisdictional anchor using the payee/holder's collecting-bank-branch location under Section 142(2)(a) NI Act (for cheques collected through an account), or the drawee-bank-branch location under Section 142(2)(b) NI Act (only for over-the-counter presentment).
 
 ## IBC default thresholds
 
@@ -126,7 +126,7 @@ Signed by the manager / authorised officer of the bank, with branch seal. The Ve
 
 ## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_banking_drafting_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+**Pandoc + reference.docx + post-pandoc fix script (via `save_draft_as_docx`).** The Drafter writes Markdown using the heading discipline below, saves the `.md` via `save_artifact`, and renders the `.docx` via `save_draft_as_docx`. `save_draft_as_docx` converts the Markdown to `.docx` using the bundled `reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
 
 - **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
 - **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
@@ -150,21 +150,16 @@ Signed by the manager / authorised officer of the bank, with branch seal. The Ve
 
 Facts and Grounds paragraphs use **BOLD NUMBERS**: `**1.**`, `**2.**`, `**3.**` followed by a tab + body. Renders as the gold-standard pleading layout.
 
-### Two-step pandoc command (Step 2 is NON-NEGOTIABLE)
+### Two-step pandoc + table-fix render via `save_draft_as_docx` (NON-NEGOTIABLE)
 
-```bash
-# Step 1 — pandoc → .docx with locked Word styles
-pandoc draft-v1.md -o draft-v1.docx \
-  --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_banking_drafting_base/reference.docx" \
-  --from=markdown+pipe_tables+raw_tex
+Do NOT invoke bash or write custom conversion scripts. Save the markdown artifact and render the `.docx` via the MCP tools:
 
-# Step 2 — force table column widths
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/_banking_drafting_base/fix_docx_tables.py" draft-v1.docx
-```
+1. `save_artifact(case_folder, "draft-v1.md", <markdown>)`
+2. `save_draft_as_docx(<markdown>, f"{case_folder}/draft-v1.docx")`
 
-Step 2 forces column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping the fix script reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
+Internally, `save_draft_as_docx` runs pandoc with `--reference-doc` (the bundled `reference.docx`) and `--from=markdown+pipe_tables+raw_tex`, and then automatically runs `fix_docx_tables.py` to force column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping `save_draft_as_docx` (or skipping `fix_docx_tables.py`) reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
 
-Do NOT auto-generate a fresh reference.docx in the case folder. Use the shipped one or a `<case-folder>/reference.docx` override.
+Do NOT auto-generate a fresh reference.docx in the case folder.
 
 ### Cover-page discipline
 
@@ -187,27 +182,19 @@ When `draft-v1.docx` is written, the Drafter's job is complete. The advocate dec
 
 ### How to produce the paired `.docx`
 
-Every agent runs the shipped helper script as its final post-`.md`-write step:
+Every agent saves its markdown via `save_artifact` and immediately calls `save_draft_as_docx` as its final post-`.md`-write step:
 
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_banking_drafting_base/pair_md_to_docx.sh" <output.md>
-```
+1. `save_artifact(case_folder, "<output>.md", <markdown>)`
+2. `save_draft_as_docx(<markdown>, f"{case_folder}/<output>.docx")`
 
-The helper:
-1. Resolves the reference.docx in `${CLAUDE_PLUGIN_ROOT}/skills/_banking_drafting_base/reference.docx`
+Internally, `save_draft_as_docx`:
+1. Resolves the bundled `reference.docx`
 2. Runs pandoc with `--reference-doc` and `--from=markdown+pipe_tables+raw_tex` to produce the `.docx`
-3. Runs the shipped `fix_docx_tables.py` to force column widths on every table
-
-For overriding (e.g., a per-case-folder reference.docx), pass the reference.docx as the second argument:
-
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_banking_drafting_base/pair_md_to_docx.sh" \
-    <output.md> <case-folder>/reference.docx
-```
+3. Runs the bundled `fix_docx_tables.py` to force column widths on every table
 
 ### Per-agent output-pairing map
 
-| Agent | `.md` output | Paired `.docx` |
+| Agent | `.md` output (`save_artifact`) | Paired `.docx` (`save_draft_as_docx`) |
 |---|---|---|
 | Reader | `case-facts.md` | `case-facts.docx` |
 | Format | `format-shell.md` | `format-shell.docx` |
@@ -216,4 +203,4 @@ bash "${CLAUDE_PLUGIN_ROOT}/skills/_banking_drafting_base/pair_md_to_docx.sh" \
 | Refiner | `draft-v2.md` | `draft-v2.docx` |
 | Overseer | `opposing-notes.md` + `final-draft.md` | `opposing-notes.docx` + `final-draft.docx` |
 
-Every agent calls `pair_md_to_docx.sh` once for each `.md` it writes. Skipping this step leaves the advocate with `.md` files that cannot be opened natively in Word.
+Every agent calls `save_draft_as_docx` once for each `.md` it writes. Skipping this step leaves the advocate with `.md` files that cannot be opened natively in Word.

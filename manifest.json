@@ -3,7 +3,7 @@
   "name": "wolfgang-indian-banking-drafting",
   "display_name": "wolfgang_rush — Indian Banking & DRT Drafting · Claude Desktop Extension",
   "version": "0.1.8",
-  "description": "Drafting connector for Indian Banking forums (DRT / DRAT / NCLT / Civil Court). STRICT SIX-AGENT PIPELINE: Reader → Format → Drafter → Verifier → Refiner → Overseer, producing six named artifacts (case-facts.md, format-shell.md, draft-v1.docx, verification-report.md, draft-v2.docx, final-draft.docx). MANDATORY INVOCATION ORDER: (1) call get_agent_instructions() with NO arguments FIRST to receive the full orchestration script, (2) follow every step in that script in order, (3) save every intermediate artifact via save_artifact, (4) save final-draft.docx via save_draft_as_docx. DO NOT write standalone python-docx or JavaScript scripts to generate output — invoke the pipeline tools directly. DO NOT skip the Verifier (anti-hallucination firewall) or the Overseer (opposing-counsel lens). Reader applies the privacy firewall — party names, addresses, identifying numbers, financial figures substituted with structural placeholders before any downstream agent processes the facts. Zero data leaves the user's machine.",
+  "description": "Drafting connector for Indian Banking forums (DRT / DRAT / NCLT / Civil Court). STRICT SIX-AGENT PIPELINE: Reader → Format → Drafter → Verifier → Refiner → Overseer, producing named artifacts (case-facts.md, format-shell.md, draft-v1.docx, verification-report.md, draft-v2.docx, opposing-notes.md, final-draft.docx). MANDATORY INVOCATION ORDER: (1) call get_agent_instructions() with NO arguments FIRST to receive the full orchestration script, (2) follow every step in that script in order, (3) save every intermediate .md artifact via save_artifact, (4) generate paired .docx files (including final-draft.docx) via save_draft_as_docx. DO NOT write standalone python-docx or JavaScript scripts to generate output — invoke the pipeline tools directly. DO NOT skip the Verifier (anti-hallucination firewall) or the Overseer (opposing-counsel lens). Privacy note: case documents you load are sent to the AI model you use (Claude or Gemini), which sees real names, numbers, and figures; [Placeholder] labels in case-facts.md are a drafting aid, not a privacy control. Remove or mask client identifiers before loading documents if confidentiality requires it (the separate pseudonymisation-gateway repository can be used by hand as an optional manual step).",
   "long_description": "wolfgang_rush — Indian Banking Drafting is a local-execution MCPB Desktop Extension for banking and financial-litigation work across DRT, DRAT, Civil Court, Magistrate, NCLT, and CMM/DM forums. Ten case-type templates spanning recovery, securitisation enforcement, cheque-dishonour, and insolvency.",
   "author": {
     "name": "wolfgang_rush",
@@ -81,7 +81,7 @@
     },
     {
       "name": "save_artifact",
-      "description": "Save a pipeline artifact (case-facts.md, format-shell.md, draft-v1.md, verification-report.md, draft-v2.md, opposing-notes.md, or any input document) into the case folder. Required at the end of every agent step."
+      "description": "Save a pipeline markdown artifact (case-facts.md, format-shell.md, draft-v1.md, verification-report.md, draft-v2.md, opposing-notes.md, final-draft.md, or any input document under inputs/) into the case folder. Use save_draft_as_docx for .docx files. Required at the end of every agent step."
     }
   ],
   "tools_generated": false,

@@ -198,7 +198,7 @@ This base skill defines the **structural shape** of any banking / financial-reco
 
 ## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_banking_drafting_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+**Pandoc + reference.docx + post-pandoc fix script (via `save_draft_as_docx`).** The Drafter writes Markdown using the heading discipline below, saves the `.md` via `save_artifact`, and renders the `.docx` via `save_draft_as_docx`. `save_draft_as_docx` converts the Markdown to `.docx` using the bundled `reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
 
 - **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
 - **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
@@ -222,21 +222,16 @@ This base skill defines the **structural shape** of any banking / financial-reco
 
 Facts and Grounds paragraphs use **BOLD NUMBERS**: `**1.**`, `**2.**`, `**3.**` followed by a tab + body. Renders as the gold-standard pleading layout.
 
-### Two-step pandoc command (Step 2 is NON-NEGOTIABLE)
+### Two-step pandoc + table-fix render via `save_draft_as_docx` (NON-NEGOTIABLE)
 
-```bash
-# Step 1 — pandoc → .docx with locked Word styles
-pandoc draft-v1.md -o draft-v1.docx \
-  --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_banking_drafting_base/reference.docx" \
-  --from=markdown+pipe_tables+raw_tex
+Do NOT invoke bash or write custom conversion scripts. Save the markdown artifact and render the `.docx` via the MCP tools:
 
-# Step 2 — force table column widths
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/_banking_drafting_base/fix_docx_tables.py" draft-v1.docx
-```
+1. `save_artifact(case_folder, "draft-v1.md", <markdown>)`
+2. `save_draft_as_docx(<markdown>, f"{case_folder}/draft-v1.docx")`
 
-Step 2 forces column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping the fix script reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
+Internally, `save_draft_as_docx` runs pandoc with `--reference-doc` (the bundled `reference.docx`) and `--from=markdown+pipe_tables+raw_tex`, and then automatically runs `fix_docx_tables.py` to force column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping `save_draft_as_docx` (or skipping `fix_docx_tables.py`) reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
 
-Do NOT auto-generate a fresh reference.docx in the case folder. Use the shipped one or a `<case-folder>/reference.docx` override.
+Do NOT auto-generate a fresh reference.docx in the case folder.
 
 ### Cover-page discipline
 

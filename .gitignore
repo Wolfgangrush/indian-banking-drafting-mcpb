@@ -27,6 +27,21 @@ inputs/
 *-bench-config-*/
 *-state-config-*/
 
+# Case-folder drafting artifacts (should never be committed)
+case-facts.md
+case-facts.docx
+case-config.md
+format-shell.md
+format-shell.docx
+draft-*.md
+draft-*.docx
+verification-report.md
+verification-report.docx
+opposing-notes.md
+opposing-notes.docx
+final-draft.md
+final-draft.docx
+
 # Local-only secrets (defence in depth — no secrets expected here)
 .env
 .env.local

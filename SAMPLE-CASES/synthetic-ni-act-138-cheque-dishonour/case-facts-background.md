@@ -29,8 +29,8 @@ All party names, addresses, cheque / account / invoice numbers, monetary figures
 - **18 January 2026** — Cheque dishonoured for "Funds Insufficient" (see `01-bank-return-memo-2026-01-18.docx`).
 - **25 January 2026** — Statutory demand notice issued under proviso (b) to § 138 NI Act 1881 (see `02-section-138-statutory-notice-2026-01-25.docx`). Despatched by RPAD and email.
 - **30 January 2026** — Statutory notice deemed served (per Section 27 General Clauses Act + AC Narayanan v. State of Maharashtra (2014) 11 SCC 790).
-- **01 March 2026** — 30-day compliance period expires; drawer has not paid.
-- **02 March – 01 April 2026** — Cause of action window under proviso (c) to § 138 — complaint must be filed within 30 days of accrual.
+- **14 February 2026** — 15-day statutory compliance period under proviso (c) to § 138 expires; drawer has not paid.
+- **15 February – 16 March 2026** — Cause of action accrues on 15 February 2026 under proviso (c) to § 138 — complaint must be filed within one month (30 days) under Section 142(1)(b) NI Act.
 - **As on filing** — within limitation; complainant approaches the JMFC / Metropolitan Magistrate of competent territorial jurisdiction (see Bridgestone India v. Inderpal Singh (2016) 2 SCC 75 for territorial jurisdiction at place of bank where complainant's account is maintained).
 
 ## Forum and case type
@@ -54,7 +54,7 @@ All party names, addresses, cheque / account / invoice numbers, monetary figures
 - ✅ Dishonour for insufficient funds — bank return memo on record.
 - ✅ Statutory notice within 30 days of receipt of dishonour memo — sent 7 days after dishonour.
 - ✅ Demand of cheque amount — explicit in notice.
-- ✅ 30-day compliance window expired — drawer has not paid.
+- ✅ 15-day compliance window expired — drawer has not paid.
 - ✅ Complaint filed within 30 days of expiry of notice period — within limitation.
 
 ## How to use this fixture
